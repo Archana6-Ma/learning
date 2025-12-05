@@ -20,21 +20,17 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* keeps left and right groups separated */
     flex-wrap: wrap;
-    /* allows wrapping on small screens */
     gap: 12px;
     margin-bottom: 18px;
 }
 
-/* Left part (logo + title) */
 .header-left {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-/* Right controls */
 .header-controls {
     display: flex;
     align-items: center;
@@ -42,14 +38,12 @@
     flex-wrap: wrap;
 }
 
-/* Make selects and buttons align vertically */
 .header-controls>* {
     display: flex;
     align-items: center;
 }
 
 
-/* KPI row: single perfect row of 6 items; theme toggle outside */
 .top-cards {
     display: grid;
     grid-template-columns: 1.5fr repeat(5, 1fr);
@@ -90,7 +84,6 @@
     color: var(--text);
     font-size: 13px;
     min-height: 36px;
-    /* fixes vertical misalignment */
 }
 
 .header-controls button,
@@ -100,7 +93,6 @@
     height: 36px;
 }
 
-/* Theme toggle (kept outside the grid as a separate element) */
 .theme-toggle {
     min-width: 64px;
     display: flex;
@@ -110,7 +102,6 @@
     background: transparent;
 }
 
-/* Card base */
 .card {
     padding: 14px;
     border-radius: 12px;
@@ -120,7 +111,6 @@
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) inset;
 }
 
-/* KPI cards */
 .kpi-card {
     display: flex;
     align-items: center;
@@ -158,7 +148,6 @@
     color: var(--text);
 }
 
-/* Accent left bars */
 .kpi-card.accent-blue::before,
 .kpi-card.accent-pink::before,
 .kpi-card.accent-green::before,
@@ -193,7 +182,6 @@
     background: var(--accent-purple);
 }
 
-/* Charts grid */
 .charts {
     display: grid;
     grid-template-columns: 1fr 420px;
@@ -209,7 +197,6 @@
     background: var(--card);
 }
 
-/* Footer cards (donut + pie) */
 .footer-cards {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -226,7 +213,6 @@
     justify-content: center;
 }
 
-/* Ranking */
 .ranking.card {
     padding: 16px;
     border-radius: 12px;
@@ -275,7 +261,6 @@
     color: var(--accent-blue);
 }
 
-/* Search suggestions */
 .search-suggestions {
     position: absolute;
     left: 0;
@@ -292,7 +277,6 @@
     list-style: none;
 }
 
-/* responsive */
 @media (max-width:1200px) {
     .top-cards {
         grid-template-columns: 1fr;

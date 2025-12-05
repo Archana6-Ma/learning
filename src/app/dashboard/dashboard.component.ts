@@ -2,7 +2,6 @@ import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { ViewChildren, QueryList } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import Chart from 'chart.js/auto';
-// Chart.js used directly; keep chart data typed as any to avoid peer dep type issues
 
 
 @Component({
@@ -14,7 +13,6 @@ export class DashboardComponent implements OnInit {
   summary: any = {};
   districts: any[] = [];
   loading = true;
-  // Chart data holders
   courseProgressChartData: any = { labels: [], datasets: [] };
   courseProgressChartOptions: any = {
     responsive: true,
@@ -35,28 +33,23 @@ export class DashboardComponent implements OnInit {
   assessmentDonutData: any = { labels: [], datasets: [] };
   gradePieData: any = { labels: [], datasets: [] };
 isDark=true;
-  // Canvas references
   @ViewChild('courseCanvas', { static: false }) courseCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('passCanvas', { static: false }) passCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('donutCanvas', { static: false }) donutCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('pieCanvas', { static: false }) pieCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('rankRow', { static: false }) rankRow!: ElementRef<HTMLDivElement>;
 
-  // Chart instances
   courseChart: any = null;
   passChart: any = null;
   donutChart: any = null;
   pieChart: any = null;
-  // merged data + rankings
   mergedDashboard: any = null;
-  // cached per-year raw data
   data2024: any = null;
   data2025: any = null;
   rankings: any[] = [];
   selectedDistrict: string = 'All District';
   searchTerm: string = '';
   searchResults: Array<any> = [];
-  // UI state
   period: 'Monthly'|'Quarterly' = 'Monthly';
   selectedYear: '2024'|'2025' = '2024';
   rankBy: 'enrollment'|'pass' = 'enrollment';
@@ -64,20 +57,16 @@ isDark=true;
   constructor(private http: HttpClient) { }
 
   ngOnInit(): void {
-    // Initialize theme from localStorage
     this.initTheme();
-    // Load the most recent dashboard file first, fallback to 2024
     const urls = [
       'assets/data/dashboard_2025.json',
       'assets/data/dashboard_2024.json'
     ];
 
-    // Try to load both and merge basic metrics if available (prefer 2025 over 2024)
     Promise.all(urls.map(u => this.http.get<any>(u).toPromise().catch(() => null)))
       .then(results => {
         const r2025 = results[0];
         const r2024 = results[1];
-        // cache raw year data for later year-specific lookups
         this.data2025 = r2025;
         this.data2024 = r2024;
         const merged = this.mergeDashboard(r2025, r2024);
@@ -93,7 +82,6 @@ isDark=true;
           };
           this.districts = [];
         } else {
-            // Map summary fields. Prefer `merged.summary` if the JSON uses a nested summary object.
             const srcSummary = merged.summary || merged;
             this.summary.totalLearners = srcSummary.totalLearners || srcSummary.total_enrolled || srcSummary.total || 0;
             this.summary.male = srcSummary.male || 0;
@@ -102,31 +90,24 @@ isDark=true;
             this.summary.activeLearners = srcSummary.activeLearners || srcSummary.active || 0;
             this.summary.engagedLearners = srcSummary.engagedLearners || srcSummary.engaged || 0;
 
-            // Save merged dashboard for filtering
             this.mergedDashboard = merged;
 
-            // Populate rankings (prefer districtRanking.districts)
             this.rankings = (merged.districtRanking && Array.isArray(merged.districtRanking.districts)) ? merged.districtRanking.districts : (Array.isArray(merged.districts) ? merged.districts : []);
 
-            // Districts array used for some legacy UI; keep for backward compatibility
             this.districts = Array.isArray(merged.districts) ? merged.districts : (merged.data && Array.isArray(merged.data.districts) ? merged.data.districts : []);
 
-            // If summary object wasn't present, compute totals from districts as a fallback
             if(!merged.summary) this.ensureSummaryFromDistricts(merged);
 
-            // Prepare charts using the merged JSON (initially unfiltered)
             this.prepareCharts(this.mergedForSelection());
         }
       })
       .finally(() => this.loading = false);
   }
 
-  // Return a data object appropriate for the current selection (All District or a single district)
   mergedForSelection(){
     if(!this.mergedDashboard) return {};
     if(this.selectedDistrict === 'All District') return this.mergedDashboard;
 
-    // Try to locate district by name in rankings or districts
     const byName = (arr:any[])=> arr.find((x:any)=> (x.district||x.name||'').toLowerCase() === this.selectedDistrict.toLowerCase());
     let d = null;
     if(this.rankings && this.rankings.length) d = byName(this.rankings as any);
@@ -134,7 +115,6 @@ isDark=true;
 
     if(!d) return this.mergedDashboard;
 
-    // Build a small dashboard-like object for the single district
     const cp = (this.mergedDashboard.courseProgress||[]).filter((c:any)=>(c.district||c.districtName||c.name||'').toLowerCase()===this.selectedDistrict.toLowerCase());
     const f: any = {
       summary: {
@@ -159,33 +139,26 @@ isDark=true;
   }
 
 onDistrictChange() {
-  // simply assign; setter handles refresh
-  this.selectedDistrict = this.selectedDistrict; // triggers refresh
+  this.selectedDistrict = this.selectedDistrict;
 }
 
   setPeriod(p: 'Monthly'|'Quarterly'){
     this.period = p;
-    // UI-only control; could be used to change aggregation in future
     console.log('Period set to', p);
   }
 
   onYearChange(){
-    // Show loading while switching year
     this.loading = true;
-    // Try to use cached data if available, otherwise fetch the year's file
     const cached = this.selectedYear === '2025' ? this.data2025 : this.data2024;
     const apply = (data:any)=>{
-      // Reset selection so charts show the selected year's overall values
       this.selectedDistrict = 'All District';
       this.searchTerm = '';
 
-      // Normalize/merge the single-year data into the same shape the app expects
       this.mergedDashboard = this.mergeDashboard(data, {});
       const md = this.mergedDashboard || data || {};
       this.rankings = (md?.districtRanking && Array.isArray(md.districtRanking.districts)) ? md.districtRanking.districts : (Array.isArray(md.districts) ? md.districts : []);
       this.districts = Array.isArray(md.districts) ? md.districts : (md.data && Array.isArray(md.data.districts) ? md.data.districts : []);
 
-      // ensure summary fallback and map summary fields into the UI summary object
       if(!md.summary) this.ensureSummaryFromDistricts(md);
       const srcSummary = md.summary || md;
       this.summary.totalLearners = srcSummary.totalLearners || srcSummary.total_enrolled || srcSummary.total || 0;
@@ -195,9 +168,7 @@ onDistrictChange() {
       this.summary.activeLearners = srcSummary.activeLearners || srcSummary.active || 0;
       this.summary.engagedLearners = srcSummary.engagedLearners || srcSummary.engaged || 0;
 
-      // refresh charts for the selected year (All District)
       this.prepareCharts(this.mergedForSelection());
-      // hide loading once charts are queued to render
       this.loading = false;
     };
 
@@ -208,7 +179,6 @@ onDistrictChange() {
 
     const path = `assets/data/dashboard_${this.selectedYear}.json`;
     this.http.get<any>(path).toPromise().then((data:any)=>{
-      // cache and apply
       if(this.selectedYear === '2025') this.data2025 = data; else this.data2024 = data;
       apply(data);
     }).catch(err=>{
@@ -229,7 +199,6 @@ onDistrictChange() {
     }
   }
 
-  // Scroll ranking row left/right
   rankScroll(dir: number){
     try{
       const el = this.rankRow && this.rankRow.nativeElement;
@@ -239,7 +208,6 @@ onDistrictChange() {
     }catch(e){ }
   }
 
-  // If top-level summary is missing, compute totals from districts array fields
   ensureSummaryFromDistricts(merged: any){
     if(!merged) return;
     const districts = Array.isArray(merged.districts) ? merged.districts : [];
@@ -255,7 +223,6 @@ onDistrictChange() {
       return acc;
     }, { totalLearners:0, male:0, female:0, others:0, activeLearners:0, engagedLearners:0 });
 
-    // Only set missing fields
     merged.totalLearners = merged.totalLearners || sum.totalLearners;
     merged.male = merged.male || sum.male;
     merged.female = merged.female || sum.female;
@@ -264,7 +231,6 @@ onDistrictChange() {
     merged.engagedLearners = merged.engagedLearners || sum.engagedLearners;
   }
 
-  // Merge two dashboard JSONs: prefer primary (a) and fallback to secondary (b). For arrays, combine uniquely by district/name.
   mergeDashboard(a: any, b: any){
     if(!a && !b) return null;
     const primary = a || {};
@@ -272,7 +238,6 @@ onDistrictChange() {
 
     const merged: any = { ...secondary, ...primary };
 
-    // Merge arrays: courseProgress, gradeBreakdown, districts
     const mergeArrayByKey = (key:string, idKey='district')=>{
       const arrA = (primary[key] && Array.isArray(primary[key])) ? primary[key] : [];
       const arrB = (secondary[key] && Array.isArray(secondary[key])) ? secondary[key] : [];
@@ -292,7 +257,6 @@ onDistrictChange() {
     merged.gradeBreakdown = mergeArrayByKey('gradeBreakdown','grade');
     merged.districts = mergeArrayByKey('districts','name');
 
-    // Merge passStats and assessmentCompletion by preferring primary fields
     merged.passStats = { ...(secondary.passStats||{}), ...(primary.passStats||{}) };
     merged.assessmentCompletion = { ...(secondary.assessmentCompletion||{}), ...(primary.assessmentCompletion||{}) };
 
@@ -300,13 +264,10 @@ onDistrictChange() {
   }
 
   prepareCharts(f: any){
-    // Course progress grouped bars
     let cp = f.courseProgress ?? [];
-    // If selection yields no courseProgress rows, attempt to fallback to merged dashboard data
     if((!cp || cp.length === 0) && this.mergedDashboard && Array.isArray(this.mergedDashboard.courseProgress) && this.mergedDashboard.courseProgress.length){
       cp = this.mergedDashboard.courseProgress;
     }
-    // Final fallback: show a single empty row so the chart always renders
     if(!cp || cp.length === 0){
       cp = [{ district: 'No data', below: 0, average: 0, good: 0 }];
     }
@@ -318,27 +279,22 @@ onDistrictChange() {
       { label: 'Good', data: cp.map((c: any) => c.good ?? 0), backgroundColor: '#2b8aee' }
     ];
 
-    // Pass stats horizontal bars
     const ps = f.passStats ?? {};
     this.passStatsChartData.labels = ['Overall Learners','Assessment taken','Passed','Failed'];
     this.passStatsChartData.datasets = [{ data: [ps.overallLearners||0, ps.assessmentTaken||0, ps.passed||0, ps.failed||0], backgroundColor: ['#2b8aee','#3ee3a9','#3db5b0','#f56a6a'] }];
 
-    // Assessment donut
     const ac = f.assessmentCompletion ?? {};
     this.assessmentDonutData.labels = ['Completed','Not Completed'];
     this.assessmentDonutData.datasets = [{ data: [ac.completedPercent||0, ac.notCompletedPercent||0], backgroundColor: ['#2b8aee','#f6a623'] }];
 
-    // Grade breakdown pie
     const gb = f.gradeBreakdown ?? [];
     this.gradePieData.labels = gb.map((g: any) => g.label || g.grade);
     this.gradePieData.datasets = [{ data: gb.map((g: any) => g.percent || 0), backgroundColor: ['#8adeff','#3ee3a9','#f6a623','#f56a6a','#d1d5db'] }];
 
-    // Render the charts (after view is updated)
     setTimeout(()=> this.renderCharts(), 0);
   }
 
   renderCharts(){
-    // destroy previous instances
     this.courseChart?.destroy();
     this.passChart?.destroy();
     this.donutChart?.destroy();
@@ -374,11 +330,9 @@ onDistrictChange() {
       });
     }
 
-    // ensure chart colors match current theme
     this.updateChartsTheme();
   }
 
-  // Theme support
   theme: 'dark'|'light' = 'dark';
 
   initTheme(){
@@ -388,13 +342,11 @@ onDistrictChange() {
     this.applyTheme();
   }
 
-  // Search input handler: select district if match found
-  // helper: apply a year's data (cached) and refresh UI
+
 loadYear(year: string) {
   const data = year === '2025' ? this.data2025 : this.data2024;
   if (!data) return;
 
-  // normalize/merge and apply
   this.mergedDashboard = this.mergeDashboard(data, {});
   const md = this.mergedDashboard || data || {};
 
@@ -410,7 +362,6 @@ loadYear(year: string) {
   this.summary.activeLearners = srcSummary.activeLearners || srcSummary.active || 0;
   this.summary.engagedLearners = srcSummary.engagedLearners || srcSummary.engaged || 0;
 
-  // ensure charts refresh for all-district view
   this.prepareCharts(this.mergedForSelection());
 }
 
@@ -439,7 +390,7 @@ onSearch() {
     const m = matches[0];
     this.selectedYear = m.year;
     this.loadYear(m.year);
-    this.selectedDistrict = m.name;  // auto-refresh
+    this.selectedDistrict = m.name;  
     this.searchResults = [];
   }
 }
@@ -449,7 +400,7 @@ selectSuggestion(item: any) {
   this.searchTerm = item.name;
   this.selectedYear = item.year;
   this.loadYear(item.year);
-  this.selectedDistrict = item.name;  // auto-refresh
+  this.selectedDistrict = item.name; 
   this.searchResults = [];
 }
 
@@ -466,11 +417,9 @@ toggleTheme() {
       document.documentElement.classList.remove('la-dark');
       document.body.classList.remove('la-dark');
     }
-    // update chart styles so they match the active theme
     this.updateChartsTheme();
   }
 
-  // Update chart colors and axis/legend text colors to match CSS variables
   updateChartsTheme(){
     try{
       const root = document.documentElement;
@@ -486,17 +435,14 @@ toggleTheme() {
         ch.options = ch.options || {};
         ch.options.plugins = ch.options.plugins || {};
 
-        // Legend
         ch.options.plugins.legend = ch.options.plugins.legend || {};
         ch.options.plugins.legend.labels = ch.options.plugins.legend.labels || {};
         ch.options.plugins.legend.labels.color = textColor;
 
-        // Title
         if(ch.options.plugins.title){
           ch.options.plugins.title.color = textColor;
         }
 
-        // Tooltips
         if(ch.options.plugins.tooltip){
           ch.options.plugins.tooltip.titleColor = textColor;
           ch.options.plugins.tooltip.bodyColor = textColor;
@@ -505,7 +451,6 @@ toggleTheme() {
           ch.options.plugins.tooltip.borderWidth = 1;
         }
 
-        // Scales (axes)
         if(ch.options.scales){
           Object.keys(ch.options.scales).forEach((s:any)=>{
             ch.options.scales[s].ticks = ch.options.scales[s].ticks || {};
@@ -517,8 +462,7 @@ toggleTheme() {
           });
         }
 
-        // If using datalabels plugin (not used now) we could set color here
-        try{ ch.update(); }catch(e){ /* ignore update errors */ }
+        try{ ch.update(); }catch(e){ }
       };
 
       applyTo(this.courseChart);
@@ -526,7 +470,6 @@ toggleTheme() {
       applyTo(this.donutChart);
       applyTo(this.pieChart);
     }catch(e){
-      // fail silently — charts may not be initialized yet
     }
   }
 }

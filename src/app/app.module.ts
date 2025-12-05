@@ -7,7 +7,6 @@ import { AppComponent } from './app.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-// PrimeNG modules
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
@@ -28,7 +27,6 @@ import { ScrollPanelModule } from 'primeng/scrollpanel';
     AppRoutingModule,
     HttpClientModule,
     FormsModule,
-    // PrimeNG
     DropdownModule,
     InputTextModule,
     ButtonModule,
