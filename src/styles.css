@@ -1,1 +1,45 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg: #ffffff;
+  --text: #1f2937;
+  --card: #f8f9fa;
+  --muted: #6b7280;
+  --accent-blue: #3b82f6;
+  --accent-pink: #ec4899;
+  --accent-green: #22c55e;
+  --accent-orange: #f97316;
+  --accent-purple: #a855f7;
+}
+
+body.dark-theme {
+  --bg: #121212;
+  --text: #f3f4f6;
+  --card: #1f1f1f;
+  --muted: #9ca3af;
+  --accent-blue: #60a5fa;
+  --accent-pink: #f472b6;
+  --accent-green: #4ade80;
+  --accent-orange: #fb923c;
+  --accent-purple: #c084fc;
+}
+
+
+/* PrimeNG core CSS (do not use ~) */
+@import "primeng/resources/primeng.min.css";
+@import "primeicons/primeicons.css";
+@import "primeflex/primeflex.css";
+
+/* Base page */
+html, body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* small helper resets used by dashboard component */
+.card { background: var(--card); color: var(--text); border-radius: 10px; box-sizing: border-box; }

@@ -1,0 +1,308 @@
+:host {
+    display: block;
+}
+.year-select,
+.district-select select,
+.date-btn,
+.nav-btn {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--muted);
+}
+
+.year-select option,
+.district-select option {
+  background: var(--card);
+  color: var(--text);
+}
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* keeps left and right groups separated */
+    flex-wrap: wrap;
+    /* allows wrapping on small screens */
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+/* Left part (logo + title) */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Right controls */
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Make selects and buttons align vertically */
+.header-controls>* {
+    display: flex;
+    align-items: center;
+}
+
+
+/* KPI row: single perfect row of 6 items; theme toggle outside */
+.top-cards {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(5, 1fr);
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 18px;
+}
+
+.segmented {
+    display: inline-flex;
+    background: var(--card);
+    padding: 4px;
+    border-radius: 6px;
+}
+
+.segmented .seg {
+    border: 0;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.segmented .seg.active {
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+}
+
+.year-select,
+.district-select select {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    min-height: 36px;
+    /* fixes vertical misalignment */
+}
+
+.header-controls button,
+.header-controls select {
+    display: flex;
+    align-items: center;
+    height: 36px;
+}
+
+/* Theme toggle (kept outside the grid as a separate element) */
+.theme-toggle {
+    min-width: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: transparent;
+}
+
+/* Card base */
+.card {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    box-sizing: border-box;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) inset;
+}
+
+/* KPI cards */
+.kpi-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    min-height: 72px;
+    padding: 18px;
+}
+
+.kpi-left {
+    width: 62px;
+    height: 62px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.kpi-icon {
+    font-size: 22px;
+    opacity: 0.95;
+    color: var(--muted);
+}
+
+.kpi-body .label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.kpi-body .value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+}
+
+/* Accent left bars */
+.kpi-card.accent-blue::before,
+.kpi-card.accent-pink::before,
+.kpi-card.accent-green::before,
+.kpi-card.accent-orange::before,
+.kpi-card.accent-purple::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 6px;
+    border-radius: 6px;
+}
+
+.kpi-card.accent-blue::before {
+    background: var(--accent-blue);
+}
+
+.kpi-card.accent-pink::before {
+    background: var(--accent-pink);
+}
+
+.kpi-card.accent-green::before {
+    background: var(--accent-green);
+}
+
+.kpi-card.accent-orange::before {
+    background: var(--accent-orange);
+}
+
+.kpi-card.accent-purple::before {
+    background: var(--accent-purple);
+}
+
+/* Charts grid */
+.charts {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 12px;
+    margin-bottom: 18px;
+    align-items: start;
+}
+
+.chart.card {
+    padding: 16px;
+    border-radius: 12px;
+    min-height: 320px;
+    background: var(--card);
+}
+
+/* Footer cards (donut + pie) */
+.footer-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.donut,
+.pie {
+    padding: 22px;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Ranking */
+.ranking.card {
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.rank-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rank-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 8px 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.rank-row::-webkit-scrollbar {
+    display: none;
+}
+
+.rank-item {
+    min-width: 160px;
+    border-radius: 8px;
+    padding: 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.03));
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100px;
+}
+
+.rank-item .district {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.rank-item .rank {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent-blue);
+}
+
+/* Search suggestions */
+.search-suggestions {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 42px;
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    z-index: 120;
+    max-height: 260px;
+    overflow: auto;
+    padding: 6px 0;
+    margin: 0;
+    list-style: none;
+}
+
+/* responsive */
+@media (max-width:1200px) {
+    .top-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .charts {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-cards {
+        grid-template-columns: 1fr;
+    }
+}

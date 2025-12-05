@@ -1,0 +1,166 @@
+<header class="dashboard-header">
+    <div class="header-left logo-wrap">
+        <div class="header-title">Dashboard</div>
+    </div>
+    <div class="header-controls">
+        <div class="segmented" role="tablist">
+            <button class="nav-btn">‹</button>
+            <button class="seg" [class.active]="period==='Monthly'" (click)="setPeriod('Monthly')">Monthly</button>
+            <button class="seg" [class.active]="period==='Quarterly'"
+                (click)="setPeriod('Quarterly')">Quarterly</button>
+            <button class="nav-btn">›</button>
+        </div>
+
+        <button class="date-btn">
+            <svg width="16" height="16">
+                <path d="M7 10h5v5H7z" fill="currentColor" />
+            </svg>
+            <span>01 Jan, 2024 - 31 Dec, 2024</span>
+        </button>
+
+        <select class="year-select" [(ngModel)]="selectedYear" (change)="onYearChange()">
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+        </select>
+
+        <div class="district-select">
+            <select [(ngModel)]="selectedDistrict" (change)="onDistrictChange()">
+                <option>All District</option>
+                <option *ngFor="let r of rankings" [value]="r.district || r.name">{{ r.district || r.name }}</option>
+            </select>
+        </div>
+
+        <div class="theme-toggle">
+            <button (click)="toggleTheme()" class="theme-btn" aria-label="Toggle theme">
+                {{ theme ? '🌙' : '☀️' }}
+            </button>
+        </div>
+    </div>
+</header>
+
+
+<!-- put this where KPIs should appear -->
+<section class="top-cards">
+    <div class="card kpi-card total">
+        <div class="kpi-left">
+            <div class="kpi-icon">🎓</div>
+        </div>
+        <div class="kpi-body">
+            <div class="label">Total Learner enrolled</div>
+            <div class="value">{{ summary.totalLearners | number }}</div>
+        </div>
+    </div>
+
+    <div class="card kpi-card accent-blue">
+        <div class="kpi-left">
+            <div class="kpi-icon">👨</div>
+        </div>
+        <div class="kpi-body">
+            <div class="label">Male</div>
+            <div class="value">{{ summary.male | number }}</div>
+        </div>
+    </div>
+
+    <div class="card kpi-card accent-pink">
+        <div class="kpi-left">
+            <div class="kpi-icon">👩</div>
+        </div>
+        <div class="kpi-body">
+            <div class="label">Female</div>
+            <div class="value">{{ summary.female | number }}</div>
+        </div>
+    </div>
+
+    <div class="card kpi-card accent-purple">
+        <div class="kpi-left">
+            <div class="kpi-icon">⚧</div>
+        </div>
+        <div class="kpi-body">
+            <div class="label">Others</div>
+            <div class="value">{{ summary.others | number }}</div>
+        </div>
+    </div>
+
+    <div class="card kpi-card accent-green">
+        <div class="kpi-left">
+            <div class="kpi-icon">🟢</div>
+        </div>
+        <div class="kpi-body">
+            <div class="label">Active Learners</div>
+            <div class="value">{{ summary.activeLearners | number }}</div>
+        </div>
+    </div>
+
+    <div class="card kpi-card accent-orange">
+        <div class="kpi-left">
+            <div class="kpi-icon">🔥</div>
+        </div>
+        <div class="kpi-body">
+            <div class="label">Engaged Learners</div>
+            <div class="value">{{ summary.engagedLearners | number }}</div>
+        </div>
+    </div>
+</section>
+
+<!-- theme toggle placed in header (outside .top-cards) -->
+
+
+
+<section class="charts">
+    <div class="chart card">
+        <h3>Course progress rate</h3>
+        <div class="chart-canvas">
+            <canvas #courseCanvas></canvas>
+        </div>
+    </div>
+
+    <div class="chart card">
+        <h3>Pass Percentage</h3>
+        <div class="chart-canvas">
+            <canvas #passCanvas></canvas>
+        </div>
+    </div>
+</section>
+
+<section class="footer-cards">
+    <div class="card donut">
+        <h4>Average assessment score</h4>
+        <div class="chart-canvas">
+            <canvas #donutCanvas></canvas>
+        </div>
+    </div>
+    <div class="card pie">
+        <h4>Learners Details Breakdown</h4>
+        <div class="chart-canvas">
+            <canvas #pieCanvas></canvas>
+        </div>
+    </div>
+</section>
+
+<section class="ranking card">
+    <h4>All District with Ranking</h4>
+    <div class="rank-controls">
+        <button class="rank-nav" (click)="rankScroll(-1)">‹</button>
+        <div style="margin-right:8px">
+            <label for="rankBy">Rank by</label>
+            <select id="rankBy" [(ngModel)]="rankBy" (change)="onRankByChange()">
+                <option value="enrollment">Enrollment</option>
+                <option value="pass">Pass %</option>
+            </select>
+        </div>
+        <div class="rank-row" #rankRow>
+            <div class="rank-item" *ngFor="let d of rankings; let i = index">
+                <div class="rank">{{d.rank || (i+1)}}</div>
+                <div class="district">{{d.district || d.name}}</div>
+                <div class="rank-meta">{{d.enrolled || d.enrollment || ''}}</div>
+            </div>
+        </div>
+        <button class="rank-nav" (click)="rankScroll(1)">›</button>
+    </div>
+</section>
+
+<!-- </div> -->
+
+<ng-template #busy>
+    <div class="loading">Loading dashboard…</div>
+</ng-template>
