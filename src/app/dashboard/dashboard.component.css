@@ -276,6 +276,10 @@
     margin: 0;
     list-style: none;
 }
+.hidden-calendar-input .p-inputtext,
+.hidden-calendar-input .p-datepicker-trigger {
+    display: none !important;
+}
 
 @media (max-width:1200px) {
     .top-cards {

@@ -12,13 +12,10 @@
         </div>
 
         <button class="date-btn">
-            <svg width="16" height="16">
-                <path d="M7 10h5v5H7z" fill="currentColor" />
-            </svg>
-            <span>01 Jan, 2024 - 31 Dec, 2024</span>
+            <span class="pi pi-calendar"> 01 Jan, 2024 - 31 Dec, 2024</span>
         </button>
 
-        <select class="year-select" [(ngModel)]="selectedYear" (change)="onYearChange()">
+        <select class="year-select" [(ngModel)]="selectedYear" (ngModelChange)="onYearChange()">
             <option value="2024">2024</option>
             <option value="2025">2025</option>
         </select>
@@ -38,8 +35,6 @@
     </div>
 </header>
 
-
-<!-- put this where KPIs should appear -->
 <section class="top-cards">
     <div class="card kpi-card total">
         <div class="kpi-left">
@@ -101,6 +96,7 @@
         </div>
     </div>
 </section>
+
 <section class="charts">
     <div class="chart card">
         <h3>Course progress rate</h3>
@@ -153,8 +149,6 @@
         <button class="rank-nav" (click)="rankScroll(1)">›</button>
     </div>
 </section>
-
-<!-- </div> -->
 
 <ng-template #busy>
     <div class="loading">Loading dashboard…</div>
